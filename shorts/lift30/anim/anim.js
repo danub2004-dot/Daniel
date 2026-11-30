@@ -2,7 +2,7 @@
 const _d2 = defs2; defs2 = () => _d2() + defsLift();
 T_END = le(14) + 1.6;
 KEY = [
-  [/^(четыреста|миллионов|рублей|двести|твои|сразу)/i, G],
+  [/^(четыреста|миллионов|рублей|долларов|двести|твои|сразу)/i, G],
   [/^(тридцать|тридцатый|шестой|одиннадцатый|пятнадцатый|двадцатый|двадцать|девятый|дней|три|метр|полметра|первом)/i, P.amber],
   [/^(десятый|десять|десятом|девять|свет|дёргается|стучит|машет|кто-то|закрыть|скрежет|выйдешь|вышел)/i, P.red],
   [/^(подушку|фонарик|карт|карты|люк|предмета|солнце|двери|лифте)/i, P.cyan]
@@ -44,7 +44,7 @@ const corridor10 = (t, wave = 1) => { const a = Math.sin(t * 5) * 30 * wave; ret
 const sunny = `<rect x="370" y="660" width="340" height="720" fill="#fff2c8"/><circle cx="540" cy="860" r="300" fill="#fff" opacity=".7"/>${[0, 1, 2, 3, 4, 5].map(i => `<line x1="540" y1="860" x2="${540 + 400 * Math.cos(i)}" y2="${860 + 400 * Math.sin(i)}" stroke="#ffe9a0" stroke-width="20" opacity=".6"/>`).join('')}`;
 
 SCENES = [];
-// 0 · 400 млн → условие → «30 ДНЕЙ В ЛИФТЕ»
+// 0 · $400 млн → условие → «30 ДНЕЙ В ЛИФТЕ»
 SCENES.push([0, (t, u) => {
   const tL = wt(0, 'застрявшем') - 0.2;
   if (t < tL) { const n = Math.floor(400000000 * ease((t - 0.6) / 1.8));
@@ -103,7 +103,7 @@ SCENES.push([ls(7) - 0.3, (t, u) => {
   const d = ramp(t, ls(7), 1.0), tO = wt(7, 'выйдешь') - 0.2;
   let s = liftIn(t, { light: 0, doors: d, floor: '10', beyond: corridor10(t, 0) }) + heroA(t, 540, 1780, 1.2, Object.assign({}, SIT, { eyes: 'wide', mouth: 'o', armR: [-150, 10] })) + spot(540, 1000, 650, 0.9);
   s = cam(540, 1150, 1.1, s, t, 0.3);
-  if (t > tO) { const n = Math.round(200 * ease((t - tO - 0.2) / 0.8)); s += stamp(t, tO, 'ВЫЙДИ ЗДЕСЬ', P.red, 380, 90) + `<text x="540" y="560" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="100" fill="${G}" stroke="#05070d" stroke-width="12" paint-order="stroke">+${n} 000 000 ₽</text>`; }
+  if (t > tO) { const n = Math.round(200 * ease((t - tO - 0.2) / 0.8)); s += stamp(t, tO, 'ВЫЙДИ ЗДЕСЬ', P.red, 380, 90) + `<text x="540" y="560" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="100" fill="${G}" stroke="#05070d" stroke-width="12" paint-order="stroke">+$${n} 000 000</text>`; }
   return s + progress(15, P.red);
 }]);
 // 8 · в коридоре кто-то стоит и машет
@@ -141,17 +141,17 @@ SCENES.push([ls(12) - 0.3, (t, u) => {
   const s = liftIn(t, { light: 1, doors: d, floor: '1', beyond: sunny }) + heroA(t, 540, lerp(1780, 1350, run), lerp(1.2, 0.6, run), { back: run > 0, legL: sw, legR: -sw, armL: [-sw, 0], armR: [sw, 0], eyes: 'wide', mouth: 'smile' }) + full('#fff6d8', 0.5 * d * (1 - run));
   return cam(540, 1200, 1.15, s, t, 0.3) + stamp(t, tD, 'ДЗЫНЬ!', P.amber, 400, 120) + progress(30, G) + dayCard(t, t0 + 0.05, 'ДЕНЬ 30');
 }]);
-// 13 · 400 млн — твои!
+// 13 · $400 млн — твои!
 SCENES.push([ls(13) - 0.3, (t, u) => {
   const j = Math.abs(Math.sin(t * 7)) * 60;
-  return full(CREAM) + moneyRain(t, 1) + moneyRain(t + 3.3, 1) + heroA(t, 540, 1750 - j, 2.2, { mouth: 'smile', armL: [150 + 15 * Math.sin(t * 14), -20], armR: [-150 - 15 * Math.sin(t * 14), 20] }) + MONEY('400 000 000 ₽ ✓') + stamp(t, ls(13) - 0.1, 'ТВОИ!', G, 420, 130, -6);
+  return full(CREAM) + moneyRain(t, 1) + moneyRain(t + 3.3, 1) + heroA(t, 540, 1750 - j, 2.2, { mouth: 'smile', armL: [150 + 15 * Math.sin(t * 14), -20], armR: [-150 - 15 * Math.sin(t * 14), 20] }) + MONEY('$400 000 000 ✓') + stamp(t, ls(13) - 0.1, 'ТВОИ!', G, 420, 130, -6);
 }]);
 // 14 · вопросы зрителю
 SCENES.push([ls(14) - 0.3, (t, u) => {
   const k2 = ramp(t, wt(14, 'какие') - 0.2, 0.3);
   const btn = (y, label, col, t0) => { const b = bounceIn(t, t0); return b ? `<g transform="translate(540 ${y}) scale(${b})"><rect x="-330" y="-70" width="660" height="140" rx="34" fill="#0f1424" stroke="${col}" stroke-width="6"/>
     <text x="0" y="18" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="50" fill="${col}">${label}</text></g>` : ''; };
-  let s = full('#111318') + stamp(t, ls(14) - 0.3, 'ВЫШЕЛ БЫ НА 10-М?', P.red, 440, 78, -3) + btn(680, 'ВЫШЕЛ · 200 млн', P.red, ls(14) + 0.3) + btn(860, 'ТЕРПЕЛ · 400 млн', G, ls(14) + 0.6);
+  let s = full('#111318') + stamp(t, ls(14) - 0.3, 'ВЫШЕЛ БЫ НА 10-М?', P.red, 440, 78, -3) + btn(680, 'ВЫШЕЛ · $200 млн', P.red, ls(14) + 0.3) + btn(860, 'ТЕРПЕЛ · $400 млн', G, ls(14) + 0.6);
   if (k2 > 0) s += `<g opacity="${k2}"><text x="540" y="1080" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="60" fill="#e9eef5">А какие 3 предмета взял бы ты?</text>
     ${[0, 1, 2].map(i => `<g transform="translate(${280 + i * 260} 1270) scale(${bounceIn(t, wt(14, 'какие') + i * 0.15)})"><rect x="-110" y="-130" width="220" height="260" rx="24" fill="none" stroke="#5a6070" stroke-width="6" stroke-dasharray="18 12"/><text x="0" y="40" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="100" fill="#5a6070">?</text></g>`).join('')}</g>`;
   return s;

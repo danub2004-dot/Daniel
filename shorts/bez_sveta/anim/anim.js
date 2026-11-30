@@ -1,7 +1,7 @@
 // «30 дней без света» — челлендж-шортс. render(t) из common/lib.js
 T_END = le(14) + 1.6;
 KEY = [
-  [/^(триста|миллионов|рублей|награда|минус|твои)/i, '#7fe08a'],
+  [/^(триста|миллионов|рублей|долларов|награда|минус|твои)/i, '#7fe08a'],
   [/^(тридцать|тридцатый|седьмой|двенадцатый|пятнадцатый|двадцатый|двадцать|девятый|дней|день|три|десять|сто)/i, P.amber],
   [/^(темноте|дыхание|сердце|силуэты|отвечают|ближе|никого|включил|включаешь|включить|два)/i, P.red],
   [/^(одеяло|часы|плеер|свет|пятна|предмета)/i, P.cyan]
@@ -159,7 +159,7 @@ function stamp(t, t0, text, col, y = 400, fs = 90, rot = -6) {
   return `<g transform="translate(540 ${y}) rotate(${rot}) scale(${sc})" opacity="${Math.min(1, k * 2)}"><rect x="${-text.length * fs * 0.33 - 30}" y="${-fs * 0.85}" width="${text.length * fs * 0.66 + 60}" height="${fs * 1.3}" rx="16" fill="#0d1218" opacity=".9" stroke="${col}" stroke-width="8"/>
     <text x="0" y="${fs * 0.15}" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="${fs}" fill="${col}">${text}</text></g>`;
 }
-const money = n => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₽';
+const money = n => '$' + n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
 const bounceIn = (t, t0, d = 0.35) => { const k = clamp((t - t0) / d); return k <= 0 ? 0 : 0.6 + 0.4 * k + 0.35 * Math.sin(k * Math.PI); };
 const pop = (t, t0, ic, x, y, s0 = 1, r = 0) => { const b = bounceIn(t, t0); return b ? `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s0 * b})">${ic}</g>` : ''; };
 const XMARK = `<line x1="-110" y1="-110" x2="110" y2="110" stroke="${P.red}" stroke-width="26" stroke-linecap="round"/><line x1="110" y1="-110" x2="-110" y2="110" stroke="${P.red}" stroke-width="26" stroke-linecap="round"/>`;
@@ -172,7 +172,7 @@ const DARKROOM = t => room(t, { lamp: 0 });
 const face = (t, p = {}, x = 540, y = 2200, s = 3.4) => heroA(t, x, y, s, p);
 
 SCENES = [];
-// 0 · 300 млн (крупно лицо, счётчик, деньги) → «условие» → щелчок выключателя → темнота, только глаза
+// 0 · $300 млн (крупно лицо, счётчик, деньги) → «условие» → щелчок выключателя → темнота, только глаза
 SCENES.push([0, (t, u) => {
   const tC = wt(0, 'условие') - 0.15, tD = wt(0, 'темноте') - 0.35;
   if (t < tC) {
@@ -254,7 +254,7 @@ SCENES.push([ls(7) - 0.3, (t, u) => {
   let s = full('#06070b') + `<g transform="translate(540 520) scale(1.6)"><rect x="-120" y="-80" width="240" height="160" rx="20" fill="#22252c"/>${[0, 1, 2, 3, 4].map(i => `<line x1="-80" y1="${-50 + i * 25}" x2="80" y2="${-50 + i * 25}" stroke="#0d0e12" stroke-width="10"/>`).join('')}</g>`;
   s += [0, 1, 2, 3].map(i => `<path d="M${780 + i * 50},${430 - i * 20} q50,90 0,180" stroke="${P.cyan}" stroke-width="10" fill="none" opacity="${0.7 * Math.abs(Math.sin(t * 7 + i))}"/><path d="M${300 - i * 50},${430 - i * 20} q-50,90 0,180" stroke="${P.cyan}" stroke-width="10" fill="none" opacity="${0.7 * Math.abs(Math.sin(t * 7 + i))}"/>`).join('');
   s += stamp(t, tQ, 'ВКЛЮЧИТЬ СВЕТ?', '#f2cf6b', 930, 100, -3) + (t > tQ + 0.6 ? stamp(t, tQ + 0.6, 'НА 10 СЕКУНД', '#e9eef5', 1080, 60, 3) : '');
-  if (t > tM) { const n = Math.round(lerp(300, 200, ease((t - tM - 0.2) / 1.2))); s += `<text x="540" y="1320" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="120" fill="${n < 300 ? P.red : G}">${n} 000 000 ₽</text>` + stamp(t, tM, '−100 МЛН', P.red, 1470, 80, -8); }
+  if (t > tM) { const n = Math.round(lerp(300, 200, ease((t - tM - 0.2) / 1.2))); s += `<text x="540" y="1320" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="120" fill="${n < 300 ? P.red : G}">$${n} 000 000</text>` + stamp(t, tM, '−100 МЛН', P.red, 1470, 80, -8); }
   return s + progress(15, P.red);
 }]);
 SHAKE.push([wt(7, 'минус') - 0.1, 0.3, 14]);
@@ -298,17 +298,17 @@ SCENES.push([ls(12) - 0.3, (t, u) => {
   return cam(lerp(540, 700, k), lerp(1350, 1550, k), lerp(1.1, 2.0, k), s, t, 0.3) + (k > 0.5 ? stamp(t, tTwo + 0.4, 'ДВА ОДЕЯЛА', P.red, 400, 90) : '') + progress(30, G);
 }]);
 SHAKE.push([wt(12, 'свет') - 0.1, 0.3, 16], [wt(12, 'два') - 0.1, 0.4, 16]);
-// 13 · 300 млн — твои! прыгает, деньги взрываются
+// 13 · $300 млн — твои! прыгает, деньги взрываются
 SCENES.push([ls(13) - 0.3, (t, u) => {
   const j = Math.abs(Math.sin(t * 7)) * 60;
-  return full(CREAM) + moneyRain(t, 1) + moneyRain(t + 3.3, 1) + heroA(t, 540, 1750 - j, 2.2, { mouth: 'smile', armL: [150 + 15 * Math.sin(t * 14), -20], armR: [-150 - 15 * Math.sin(t * 14), 20] }) + MONEY('300 000 000 ₽ ✓') + stamp(t, ls(13) - 0.1, 'ТВОИ!', G, 420, 130, -6);
+  return full(CREAM) + moneyRain(t, 1) + moneyRain(t + 3.3, 1) + heroA(t, 540, 1750 - j, 2.2, { mouth: 'smile', armL: [150 + 15 * Math.sin(t * 14), -20], armR: [-150 - 15 * Math.sin(t * 14), 20] }) + MONEY('$300 000 000 ✓') + stamp(t, ls(13) - 0.1, 'ТВОИ!', G, 420, 130, -6);
 }]);
 // 14 · вопросы зрителю
 SCENES.push([ls(14) - 0.3, (t, u) => {
   const k2 = ramp(t, wt(14, 'какие') - 0.2, 0.3);
   const btn = (y, label, col, t0) => { const b = bounceIn(t, t0); return b ? `<g transform="translate(540 ${y}) scale(${b})"><rect x="-330" y="-70" width="660" height="140" rx="34" fill="#0f1424" stroke="${col}" stroke-width="6"/>
     <text x="0" y="18" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="50" fill="${col}">${label}</text></g>` : ''; };
-  let s = full('#111318') + stamp(t, ls(14) - 0.3, 'А ТЫ БЫ ВКЛЮЧИЛ?', '#f2cf6b', 440, 80, -3) + btn(680, 'ВКЛЮЧИЛ · 200 млн', P.amber, ls(14) + 0.3) + btn(860, 'ТЕРПЕЛ · 300 млн', G, ls(14) + 0.6);
+  let s = full('#111318') + stamp(t, ls(14) - 0.3, 'А ТЫ БЫ ВКЛЮЧИЛ?', '#f2cf6b', 440, 80, -3) + btn(680, 'ВКЛЮЧИЛ · $200 млн', P.amber, ls(14) + 0.3) + btn(860, 'ТЕРПЕЛ · $300 млн', G, ls(14) + 0.6);
   if (k2 > 0) s += `<g opacity="${k2}"><text x="540" y="1080" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="60" fill="#e9eef5">А какие 3 предмета взял бы ты?</text>
     ${[0, 1, 2].map(i => `<g transform="translate(${280 + i * 260} 1270) scale(${bounceIn(t, wt(14, 'какие') + i * 0.15)})"><rect x="-110" y="-130" width="220" height="260" rx="24" fill="none" stroke="#5a6070" stroke-width="6" stroke-dasharray="18 12"/><text x="0" y="40" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="100" fill="#5a6070">?</text></g>`).join('')}</g>`;
   return s;

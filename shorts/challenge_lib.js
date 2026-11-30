@@ -154,7 +154,7 @@ function stamp(t, t0, text, col, y = 400, fs = 90, rot = -6) {
   return `<g transform="translate(540 ${y}) rotate(${rot}) scale(${sc})" opacity="${Math.min(1, k * 2)}"><rect x="${-text.length * fs * 0.33 - 30}" y="${-fs * 0.85}" width="${text.length * fs * 0.66 + 60}" height="${fs * 1.3}" rx="16" fill="#0d1218" opacity=".9" stroke="${col}" stroke-width="8"/>
     <text x="0" y="${fs * 0.15}" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="${fs}" fill="${col}">${text}</text></g>`;
 }
-const money = n => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₽';
+const money = n => '$' + n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
 const bounceIn = (t, t0, d = 0.35) => { const k = clamp((t - t0) / d); return k <= 0 ? 0 : 0.6 + 0.4 * k + 0.35 * Math.sin(k * Math.PI); };
 const pop = (t, t0, ic, x, y, s0 = 1, r = 0) => { const b = bounceIn(t, t0); return b ? `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s0 * b})">${ic}</g>` : ''; };
 const XMARK = `<line x1="-110" y1="-110" x2="110" y2="110" stroke="${P.red}" stroke-width="26" stroke-linecap="round"/><line x1="110" y1="-110" x2="-110" y2="110" stroke="${P.red}" stroke-width="26" stroke-linecap="round"/>`;

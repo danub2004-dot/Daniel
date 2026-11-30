@@ -1,7 +1,7 @@
 // «Комната, которая сжимается» v2 — динамичная версия. Библиотека: shorts/challenge_lib.js
 T_END = le(14) + 1.6;
 KEY = [
-  [/^(пятьсот|миллионов|рублей|награда|вдвое|твои)/i, G],
+  [/^(пятьсот|миллионов|рублей|долларов|награда|вдвое|твои)/i, G],
   [/^(тридцать|тридцатый|седьмой|двенадцатый|пятнадцатый|двадцатый|двадцать|девятый|дней|три|десять|метров|метра|два)/i, P.amber],
   [/^(меньше|стены|кнопку|кнопка|горит|потолок|скрипят|тяжело|нажал|нажимаешь|плеч|трижды)/i, P.red],
   [/^(матрас|воду|книгу|экран|дверь|предмета)/i, P.cyan]
@@ -65,7 +65,7 @@ SCENES.push([ls(7) - 0.3, (t, u) => {
   const t0 = ls(7) - 0.3, tQ = wt(7, 'нажми') - 0.15, tM = wt(7, 'вдвое') - 0.2;
   let s = full('#0b0d12') + `<rect x="80" y="500" width="920" height="1000" rx="36" fill="#0d1218" stroke="#2c3440" stroke-width="12"/><circle cx="540" cy="980" r="700" fill="url(#gRed)" opacity=".2"/>`;
   s += stamp(t, tQ, 'НАЖМИ КНОПКУ', P.red, 680, 96, -3) + (t > wt(7, 'стены') - 0.15 ? stamp(t, wt(7, 'стены') - 0.15, 'СТЕНЫ ОСТАНОВЯТСЯ', '#e9eef5', 840, 62, 2) : '');
-  if (t > tM) { const n = Math.round(lerp(500, 250, ease((t - tM - 0.2) / 1.0))); s += `<text x="540" y="1150" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="120" fill="${n < 500 ? P.amber : G}">${n} 000 000 ₽</text>` + stamp(t, tM, 'НАГРАДА ×½', P.red, 1340, 80, -6); }
+  if (t > tM) { const n = Math.round(lerp(500, 250, ease((t - tM - 0.2) / 1.0))); s += `<text x="540" y="1150" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="120" fill="${n < 500 ? P.amber : G}">$${n} 000 000</text>` + stamp(t, tM, 'НАГРАДА ×½', P.red, 1340, 80, -6); }
   return s + progress(15, P.red) + dayCard(t, t0 + 0.05, 'ДЕНЬ 15');
 }]);
 SHAKE.push([wt(7, 'вдвое') - 0.15, 0.3, 14]);
@@ -109,17 +109,17 @@ SCENES.push([ls(12) - 0.3, (t, u) => {
   return cam(540, 1300, 1.5 - 0.3 * d, s, t, 0.3) + stamp(t, tK, 'ЩЁЛК', '#e9eef5', 420, 100, -8) + full('#fff6d8', 0.6 * pulse(t, wt(12, 'отъезжает') - 0.2, 0.5)) + progress(30, G) + dayCard(t, t0 + 0.05, 'ДЕНЬ 30');
 }]);
 SHAKE.push([wt(12, 'щелчок') - 0.05, 0.25, 16]);
-// 13 · 500 млн — твои! прыгает в деньгах
+// 13 · $500 млн — твои! прыгает в деньгах
 SCENES.push([ls(13) - 0.3, (t, u) => {
   const j = Math.abs(Math.sin(t * 7)) * 60;
-  return full(CREAM) + moneyRain(t, 1) + moneyRain(t + 3.3, 1) + heroA(t, 540, 1750 - j, 2.2, { mouth: 'smile', armL: [150 + 15 * Math.sin(t * 14), -20], armR: [-150 - 15 * Math.sin(t * 14), 20] }) + MONEY('500 000 000 ₽ ✓') + stamp(t, ls(13) - 0.1, 'ТВОИ!', G, 420, 130, -6);
+  return full(CREAM) + moneyRain(t, 1) + moneyRain(t + 3.3, 1) + heroA(t, 540, 1750 - j, 2.2, { mouth: 'smile', armL: [150 + 15 * Math.sin(t * 14), -20], armR: [-150 - 15 * Math.sin(t * 14), 20] }) + MONEY('$500 000 000 ✓') + stamp(t, ls(13) - 0.1, 'ТВОИ!', G, 420, 130, -6);
 }]);
 // 14 · вопросы зрителю
 SCENES.push([ls(14) - 0.3, (t, u) => {
   const k2 = ramp(t, wt(14, 'какие') - 0.2, 0.3);
   const btn = (y, label, col, t0) => { const b = bounceIn(t, t0); return b ? `<g transform="translate(540 ${y}) scale(${b})"><rect x="-330" y="-70" width="660" height="140" rx="34" fill="#0f1424" stroke="${col}" stroke-width="6"/>
     <text x="0" y="18" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="50" fill="${col}">${label}</text></g>` : ''; };
-  let s = full('#111318') + stamp(t, ls(14) - 0.3, 'А ТЫ БЫ НАЖАЛ?', P.red, 440, 90, -3) + btn(680, 'НАЖАЛ · 250 млн', P.amber, ls(14) + 0.3) + btn(860, 'ТЕРПЕЛ · 500 млн', G, ls(14) + 0.6);
+  let s = full('#111318') + stamp(t, ls(14) - 0.3, 'А ТЫ БЫ НАЖАЛ?', P.red, 440, 90, -3) + btn(680, 'НАЖАЛ · $250 млн', P.amber, ls(14) + 0.3) + btn(860, 'ТЕРПЕЛ · $500 млн', G, ls(14) + 0.6);
   if (k2 > 0) s += `<g opacity="${k2}"><text x="540" y="1080" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="60" fill="#e9eef5">А какие 3 предмета взял бы ты?</text>
     ${[0, 1, 2].map(i => `<g transform="translate(${280 + i * 260} 1270) scale(${bounceIn(t, wt(14, 'какие') + i * 0.15)})"><rect x="-110" y="-130" width="220" height="260" rx="24" fill="none" stroke="#5a6070" stroke-width="6" stroke-dasharray="18 12"/><text x="0" y="40" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="100" fill="#5a6070">?</text></g>`).join('')}</g>`;
   return s;
