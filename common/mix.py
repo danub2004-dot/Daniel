@@ -43,6 +43,8 @@ elif EP == 'shorts/bez_sveta':
     T_END = le(14) + 1.6
 elif EP == 'shorts/lift30':
     T_END = le(14) + 1.6
+elif EP == 'shorts/lift_short':
+    T_END = le(6) + 2.2
 N = int((T_END + 0.5) * SR)
 L = np.zeros(N); R = np.zeros(N)
 
@@ -321,6 +323,23 @@ elif EP == 'shorts/lift30':
     put('whoosh', wt(12, 'солнце') - 0.4, 0.4)
     put('notify', ls(13) - 0.1, 0.4)
     put('whoosh', ls(14) - 0.4, 0.3)
+elif EP == 'shorts/lift_short':
+    bed('drone', 0, T_END, 0.24, 0.3)
+    bed('lift_hum', 0, ls(1), 0.2, 0.2)
+    put('stinger', 0.0, 0.35)
+    put('lift_ding', wt(0, 'десятый') - 0.2, 0.5)
+    put('lift_doors', ls(1) - 0.1, 0.5)
+    put('breath', wt(1, 'кто-то') - 0.3, 0.45)
+    put('stinger', wt(1, 'махал') - 0.2, 0.45)
+    put('notify', wt(2, 'выйдешь') - 0.25, 0.45)
+    put('whoosh', ls(3) - 0.35, 0.35)
+    put('glitch', wt(3, 'тридцать') - 0.25, 0.3)
+    put('button', wt(4, 'закрыть') - 0.05, 0.7)
+    put('lift_doors', wt(4, 'закрыть') + 0.4, 0.5)
+    put('whoosh', ls(5) - 0.35, 0.3)
+    put('clock', wt(5, 'загорелось') - 0.2, 0.35)
+    for k in range(3): put('bus_door_close', wt(5, 'постучал') - 0.25 + k * 0.6, 0.4, dur=0.4)
+    put('heartbeat', ls(6) - 0.4, 0.4)
 else:
     TT = le(12) + 0.7
     tBus, tGo = wt(4, 'подъехал') - 0.25, wt(9, 'автобус') - 0.1
