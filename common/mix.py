@@ -39,6 +39,8 @@ elif EP == 'shorts/galereya':
     T_END = le(8) + 2.8
 elif EP == 'shorts/komnata':
     T_END = le(14) + 1.6
+elif EP == 'shorts/bez_sveta':
+    T_END = le(14) + 1.6
 N = int((T_END + 0.5) * SR)
 L = np.zeros(N); R = np.zeros(N)
 
@@ -252,6 +254,32 @@ elif EP == 'shorts/komnata':
     put('heartbeat', ls(11), 0.4)
     put('button', wt(12, 'щелчок') - 0.05, 0.7)
     put('lift_doors', wt(12, 'отъезжает') - 0.3, 0.5)
+    put('lift_ding', ls(13) - 0.3, 0.5)
+    put('notify', ls(13) - 0.1, 0.4)
+    put('whoosh', ls(14) - 0.4, 0.3)
+elif EP == 'shorts/bez_sveta':
+    bed('drone', ls(3) - 0.3, ls(12) - 0.3, 0.18, 1.0)
+    put('notify', 0.2, 0.4)
+    for k in __import__('numpy').linspace(1.0, 3.4, 12): put('clock', k, 0.06, dur=0.05)
+    put('glitch', wt(0, 'темноте') - 0.3, 0.4)
+    for w in ['ламп', 'телефона', 'искры']: put('glitch', wt(1, w) - 0.1, 0.2)
+    for w in ['одеяло', 'часы', 'плеер']: put('button', wt(2, w) - 0.1, 0.5)
+    for k in __import__('numpy').arange(ls(3), ls(4) - 0.3, 0.5): put('clock', k, 0.12, dur=0.04)
+    put('stinger', wt(4, 'силуэты') - 0.2, 0.3)
+    put('button', wt(5, 'садится') - 0.1, 0.4)
+    put('heartbeat', wt(5, 'сердце') - 0.6, 0.6)
+    put('breath', wt(6, 'дыхание') - 0.2, 0.6, pan=0.5)
+    put('stinger', wt(6, 'рядом') - 0.2, 0.4)
+    put('glitch', ls(7) - 0.3, 0.3)
+    put('notify', wt(7, 'включить') - 0.2, 0.4)
+    put('breath', ls(8) - 0.3, 0.5, pan=0.4, dur=1.6, fade=0.3)
+    put('heartbeat', wt(8, 'будто') - 0.2, 0.45)
+    put('stinger', wt(10, 'отвечают') - 0.1, 0.45)
+    for k in __import__('numpy').arange(ls(11), ls(12) - 0.3, 0.5): put('clock', k, 0.14, dur=0.04)
+    put('breath', wt(11, 'дыхание') - 0.3, 0.6, pan=0.2)
+    put('button', wt(12, 'щелчок') - 0.05, 0.7)
+    put('whoosh', wt(12, 'свет') - 0.3, 0.4)
+    put('stinger', wt(12, 'два') - 0.2, 0.5)
     put('lift_ding', ls(13) - 0.3, 0.5)
     put('notify', ls(13) - 0.1, 0.4)
     put('whoosh', ls(14) - 0.4, 0.3)
