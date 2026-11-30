@@ -2,7 +2,7 @@
 const _d2 = defs2; defs2 = () => _d2() + defsLift();
 T_END = le(6) + 2.2;
 KEY = [
-  [/^(четыреста|миллионов|двести|сразу)/i, G],
+  [/^(четыреста|миллионов|долларов|двести|сразу)/i, G],
   [/^(пятнадцатый|двадцать|девятый|тридцать|дней)/i, P.amber],
   [/^(десятый|десять|девять|кто-то|махал|выйдешь|закрыть|постучал|вышел)/i, P.red],
   [/^(лифт|лифте|двери|табло|коридоре)/i, P.cyan]
@@ -62,7 +62,7 @@ SCENES.push([ls(1) - 0.25, (t, u) => {
 SCENES.push([ls(2) - 0.25, (t, u) => {
   const tO = wt(2, 'выйдешь') - 0.2;
   let s = cam(540, 1000, 1.5, liftIn(t, { light: 0, doors: 1, floor: '10', beyond: corridor10(t, 1) }) + spot(540, 1000, 650, 0.9), t, 0.3);
-  if (t > tO) { const n = Math.round(200 * ease((t - tO - 0.2) / 0.8)); s += stamp(t, tO, 'ВЫЙДЕШЬ —', P.red, 380, 90) + `<text x="540" y="560" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="104" fill="${G}" stroke="#05070d" stroke-width="12" paint-order="stroke">+${n} 000 000 ₽</text>`; }
+  if (t > tO) { const n = Math.round(200 * ease((t - tO - 0.2) / 0.8)); s += stamp(t, tO, 'ВЫЙДЕШЬ —', P.red, 380, 90) + `<text x="540" y="560" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="104" fill="${G}" stroke="#05070d" stroke-width="12" paint-order="stroke">+$${n} 000 000</text>`; }
   return s + redVig(0.3);
 }]);
 SHAKE.push([wt(2, 'сразу') - 0.1, 0.25, 12]);
@@ -73,7 +73,7 @@ SCENES.push([ls(3) - 0.25, (t, u) => {
   if (t < tL) s = liftIn(t, { light: 0, floor: '10' }) + heroA(t, 540, 1780, 1.2, Object.assign({}, SIT, { eyes: 'wide', armR: [-150, 10] })) + spot(540, 1150, 800, 1) + beam(600, 1350, 520, 300, 1);
   else s = liftIn(t, { light: 1, floor: '4' }) + heroA(t, 540, 1760, 1.15, { look: Math.sin(t * 5) * 5 }) + stamp(t, tL, '30 ДНЕЙ В ЛИФТЕ', P.red, 400, 80);
   s = cam(540, 1250, 1.15, s, t, 0.3) + progress(15, P.red);
-  if (t > tM) { const n = Math.floor(400000000 * ease((t - tM) / 0.9)); s += MONEY(money(n)); }
+  if (t > tM) { const n = Math.floor(400000000 * ease((t - tM) / 0.9)); s += MONEY('$' + n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ')); }
   return s;
 }]);
 // 4 · «закрыть двери» — палец, двери съезжаются перед фигурой
@@ -101,6 +101,6 @@ SCENES.push([ls(6) - 0.25, (t, u) => {
   if (t > T_END - 0.35) return cam(540, 860, 1.0, FIRST(t), t, 0.5);
   const btn = (y, label, col, t0) => { const b = bounceIn(t, t0); return b ? `<g transform="translate(540 ${y}) scale(${b})"><rect x="-330" y="-80" width="660" height="160" rx="36" fill="#0f1424" stroke="${col}" stroke-width="7"/>
     <text x="0" y="22" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="62" fill="${col}">${label}</text></g>` : ''; };
-  return full('#111318') + stamp(t, ls(6) - 0.25, 'ТЫ БЫ ВЫШЕЛ?', P.red, 560, 110, -3) + btn(900, 'ВЫШЕЛ · 200 млн', P.red, ls(6)) + btn(1110, 'ТЕРПЕЛ · 400 млн', G, ls(6) + 0.25);
+  return full('#111318') + stamp(t, ls(6) - 0.25, 'ТЫ БЫ ВЫШЕЛ?', P.red, 560, 110, -3) + btn(900, 'ВЫШЕЛ · $200 млн', P.red, ls(6)) + btn(1110, 'ТЕРПЕЛ · $400 млн', G, ls(6) + 0.25);
 }]);
 if (typeof module !== 'undefined') module.exports = { render, T_END };
