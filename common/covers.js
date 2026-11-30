@@ -9,8 +9,9 @@ const R = '#e2463f', A = '#e8a33d', C = '#7fdcff', W = '#ffffff';
 
 // [файл, страница ролика, время кадра, строки текста [[текст, цвет]], подпись серии]
 const COVERS = [
+  ['lift30', 'shorts/lift30/anim/page.html', 49.0, [['400 МЛН ₽', '#7fe08a'], ['30 ДНЕЙ', W], ['В ЛИФТЕ', R]], ''],
   ['bez_sveta', 'shorts/bez_sveta/anim/page.html', 39.2, [['300 МЛН ₽', '#7fe08a'], ['30 ДНЕЙ', W], ['БЕЗ СВЕТА', '#f2cf6b']], ''],
-  ['komnata', 'shorts/komnata/anim/page.html', 56.0, [['500 МЛН ₽', '#7fe08a'], ['ЗА 30 ДНЕЙ', W], ['В ЭТОЙ КОМНАТЕ', R]], ''],
+  ['komnata', 'shorts/komnata/anim/page.html', 57.6, [['500 МЛН ₽', '#7fe08a'], ['ЗА 30 ДНЕЙ', W], ['В ЭТОЙ КОМНАТЕ', R]], ''],
   ['galereya', 'shorts/galereya/anim/page.html', 27.0, [['В ЗЕРКАЛЕ', W], ['ТОТ, КТО', W], ['СНИМАЕТ', R]], ''],
   ['komu', 'shorts/komu/anim/page.html', 21.6, [['КОМУ ТЫ', W], ['ОТКРОЕШЬ?', R]], ''],
   ['etazh10-01', 'etazh10/ep01/anim/page.html', 49.2, [['ЛИФТ', W], ['С 10 ЭТАЖА', R]], 'ДЕСЯТЫЙ ЭТАЖ · 1'],

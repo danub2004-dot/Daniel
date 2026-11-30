@@ -41,6 +41,8 @@ elif EP == 'shorts/komnata':
     T_END = le(14) + 1.6
 elif EP == 'shorts/bez_sveta':
     T_END = le(14) + 1.6
+elif EP == 'shorts/lift30':
+    T_END = le(14) + 1.6
 N = int((T_END + 0.5) * SR)
 L = np.zeros(N); R = np.zeros(N)
 
@@ -231,6 +233,7 @@ elif EP == 'shorts/galereya':
     put('stinger', wt(7, 'угла') - 0.3, 0.55)
     put('notify', ls(8) - 0.3, 0.3)
 elif EP == 'shorts/komnata':
+    put('bus_door_close', wt(12, 'щелчок') - 0.05, 0.3)
     bed('drone', ls(4) - 0.3, ls(13) - 0.3, 0.16, 1.0)
     put('notify', 0.2, 0.4)
     for k in __import__('numpy').linspace(1.0, 3.4, 12): put('clock', k, 0.06, dur=0.05)
@@ -281,6 +284,41 @@ elif EP == 'shorts/bez_sveta':
     put('whoosh', wt(12, 'свет') - 0.3, 0.4)
     put('stinger', wt(12, 'два') - 0.2, 0.5)
     put('lift_ding', ls(13) - 0.3, 0.5)
+    put('notify', ls(13) - 0.1, 0.4)
+    put('whoosh', ls(14) - 0.4, 0.3)
+elif EP == 'shorts/lift30':
+    import numpy as _n
+    bed('lift_hum', 0, ls(4), 0.12, 0.8)
+    bed('drone', ls(4) - 0.3, ls(12) - 0.3, 0.18, 1.0)
+    put('notify', 0.2, 0.4)
+    for k in _n.linspace(0.6, 2.4, 10): put('clock', k, 0.06, dur=0.05)
+    put('stinger', wt(0, 'условие') - 0.15, 0.3)
+    put('lift_doors', wt(0, 'застрявшем') - 0.2, 0.5)
+    put('bus_door_close', wt(0, 'застрявшем') + 0.4, 0.4)
+    put('creak', wt(1, 'еду') - 0.4, 0.3)
+    for w in ['подушку', 'фонарик', 'карт']: put('button', wt(2, w) - 0.15, 0.5)
+    put('whoosh', ls(3) - 0.4, 0.3)
+    put('glitch', wt(4, 'гаснет') - 0.1, 0.45)
+    put('button', wt(4, 'фонарик') - 0.3, 0.5)
+    put('creak', wt(4, 'скрежет') - 0.1, 0.55)
+    put('bus_door_close', wt(5, 'дёргается') - 0.2, 0.7)
+    put('stinger', wt(5, 'дёргается') - 0.15, 0.4)
+    put('heartbeat', wt(5, 'сердце') - 0.3, 0.55)
+    put('lift_hum', ls(6) - 0.3, 0.4, dur=6.5, fade=0.5)
+    for w in ['девятый', 'десятый']: put('clock', wt(6, w) - 0.2, 0.3)
+    put('stinger', wt(6, 'десятый') - 0.15, 0.5)
+    put('lift_ding', ls(7) - 0.4, 0.5)
+    put('lift_doors', ls(7) - 0.1, 0.5)
+    put('notify', wt(7, 'выйдешь') - 0.2, 0.45)
+    put('breath', ls(8) - 0.2, 0.4)
+    put('button', wt(9, 'закрыть') - 0.05, 0.7)
+    put('lift_doors', wt(9, 'закрыть') + 0.2, 0.5)
+    put('glitch', wt(10, 'мигает') - 0.2, 0.3)
+    put('stinger', wt(11, 'десять') - 0.2, 0.35)
+    for k in range(4): put('bus_door_close', wt(11, 'стучит') - 0.2 + k * 0.7, 0.35, dur=0.4)
+    put('lift_ding', wt(12, 'дзынь') - 0.15, 0.7)
+    put('lift_doors', wt(12, 'двери') - 0.1, 0.5)
+    put('whoosh', wt(12, 'солнце') - 0.4, 0.4)
     put('notify', ls(13) - 0.1, 0.4)
     put('whoosh', ls(14) - 0.4, 0.3)
 else:
