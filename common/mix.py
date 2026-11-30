@@ -35,6 +35,8 @@ elif EP == 'etazh10/ep01':
     T_END = le(9) + 4.4
 elif EP == 'shorts/komu':
     T_END = le(8) + 2.8
+elif EP == 'shorts/galereya':
+    T_END = le(8) + 2.8
 N = int((T_END + 0.5) * SR)
 L = np.zeros(N); R = np.zeros(N)
 
@@ -206,6 +208,24 @@ elif EP == 'shorts/komu':
     put('notify', wt(7, 'открой') - 0.2, 0.4)
     put('stinger', wt(7, 'мама') - 0.1, 0.55)
     put('glitch', ls(8) - 0.3, 0.35)
+elif EP == 'shorts/galereya':
+    bed('drone', 0, T_END, 0.2, 1.0)
+    bed('bulb_buzz', ls(1) - 0.3, ls(6) - 0.3, 0.06, 0.4)
+    put('notify', 0.1, 0.35)
+    put('glitch', wt(0, 'снимал') - 0.1, 0.35)
+    put('button', ls(1) - 0.2, 0.5)
+    put('breath', ls(1), 0.2)
+    put('whoosh', wt(2, 'ровно') - 0.4, 0.3)
+    put('stinger', wt(2, 'шкаф') - 0.1, 0.35)
+    put('creak', wt(3, 'переворачиваешься') - 0.1, 0.2)
+    put('breath', wt(3, 'шепчет') - 0.4, 0.45, pan=0.5)
+    put('whoosh', ls(4) - 0.3, 0.3)
+    put('heartbeat', ls(5) - 0.3, 0.45)
+    put('stinger', wt(5, 'улыбаешься') - 0.1, 0.55)
+    put('glitch', ls(6) - 0.3, 0.35)
+    put('heartbeat', ls(7) - 0.2, 0.5)
+    put('stinger', wt(7, 'угла') - 0.3, 0.55)
+    put('notify', ls(8) - 0.3, 0.3)
 else:
     TT = le(12) + 0.7
     tBus, tGo = wt(4, 'подъехал') - 0.25, wt(9, 'автобус') - 0.1

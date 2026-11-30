@@ -1,0 +1,10 @@
+frame 0/1294 t=0.0 0s
+frame 150/1294 t=5.0 10s
+frame 300/1294 t=10.0 22s
+frame 450/1294 t=15.0 33s
+frame 600/1294 t=20.0 45s
+frame 750/1294 t=25.0 59s
+frame 900/1294 t=30.0 71s
+frame 1050/1294 t=35.0 81s
+frame 1200/1294 t=40.0 93s
+done 99s
