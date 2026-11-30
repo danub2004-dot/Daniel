@@ -9,6 +9,7 @@ const R = '#e2463f', A = '#e8a33d', C = '#7fdcff', W = '#ffffff';
 
 // [файл, страница ролика, время кадра, строки текста [[текст, цвет]], подпись серии]
 const COVERS = [
+  ['komnata', 'shorts/komnata/anim/page.html', 56.0, [['500 МЛН ₽', '#7fe08a'], ['ЗА 30 ДНЕЙ', W], ['В ЭТОЙ КОМНАТЕ', R]], ''],
   ['galereya', 'shorts/galereya/anim/page.html', 27.0, [['В ЗЕРКАЛЕ', W], ['ТОТ, КТО', W], ['СНИМАЕТ', R]], ''],
   ['komu', 'shorts/komu/anim/page.html', 21.6, [['КОМУ ТЫ', W], ['ОТКРОЕШЬ?', R]], ''],
   ['etazh10-01', 'etazh10/ep01/anim/page.html', 49.2, [['ЛИФТ', W], ['С 10 ЭТАЖА', R]], 'ДЕСЯТЫЙ ЭТАЖ · 1'],
