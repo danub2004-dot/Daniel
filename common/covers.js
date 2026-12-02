@@ -9,6 +9,7 @@ const R = '#e2463f', A = '#e8a33d', C = '#7fdcff', W = '#ffffff';
 
 // [файл, страница ролика, время кадра, строки текста [[текст, цвет]], подпись серии]
 const COVERS = [
+  ['morg', 'shorts/morg/anim/page.html', 27.0, [['$1 000 000', '#7fe08a'], ['ЗА НОЧЬ', W], ['В МОРГЕ', R]], ''],
   ['lift_short', 'shorts/lift_short/anim/page.html', 7.6, [['ЛИФТ ПРИЕХАЛ', W], ['НА 10-Й ЭТАЖ', R]], ''],
   ['lift30', 'shorts/lift30/anim/page.html', 46.30, [['$400 МЛН', '#7fe08a'], ['30 ДНЕЙ', W], ['В ЛИФТЕ', R]], ''],
   ['bez_sveta', 'shorts/bez_sveta/anim/page.html', 39.03, [['$300 МЛН', '#7fe08a'], ['30 ДНЕЙ', W], ['БЕЗ СВЕТА', '#f2cf6b']], ''],

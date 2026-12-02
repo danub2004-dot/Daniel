@@ -1,0 +1,8 @@
+frame 0/928 t=0.0 0s
+frame 150/928 t=5.0 10s
+frame 300/928 t=10.0 19s
+frame 450/928 t=15.0 28s
+frame 600/928 t=20.0 38s
+frame 750/928 t=25.0 48s
+frame 900/928 t=30.0 58s
+done 60s
