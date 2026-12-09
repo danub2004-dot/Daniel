@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Osw;src:url(Oswald.ttf);font-weight:200 700}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:absolute;inset:0}
+#cap{position:absolute;left:40px;right:40px;top:1300px;text-align:center;font-family:Osw;font-weight:700;
+ font-size:118px;line-height:1.05;color:#fff;text-transform:uppercase;letter-spacing:2px;
+ -webkit-text-stroke:5px #111;paint-order:stroke fill;text-shadow:0 8px 18px rgba(0,0,0,.55)}
+</style></head><body>
+<div id="stage"></div><div id="cap"></div>
+<script>
+const ENV = __ENV__;
+const OL = '#2b1a10';           // outline colour
+const SW = 6;                    // outline width
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const st=(f,extra='')=>`fill="${f}" stroke="${OL}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round" ${extra}`;
+function env(t){const i=Math.floor(t*30);return ENV[i]||0}
+
+/* ---------- shared defs ---------- */
+const DEFS=`<defs>
+<radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".55"/></radialGradient>
+<radialGradient id="nose" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffb3a3"/><stop offset=".6" stop-color="#f07f6e"/><stop offset="1" stop-color="#d45c4f"/></radialGradient>
+<radialGradient id="skin" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#fbd7a8"/><stop offset="1" stop-color="#e5ac72"/></radialGradient>
+<radialGradient id="skin2" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#ffe0bd"/><stop offset="1" stop-color="#efb88a"/></radialGradient>
+<linearGradient id="green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8a4b"/><stop offset="1" stop-color="#22512c"/></linearGradient>
+<linearGradient id="studyBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a24"/><stop offset="1" stop-color="#2b1a10"/></linearGradient>
+<linearGradient id="desertSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2d6b"/><stop offset=".45" stop-color="#e2685a"/><stop offset=".75" stop-color="#ffb35c"/><stop offset="1" stop-color="#ffd58a"/></linearGradient>
+<linearGradient id="dune1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9a457"/><stop offset="1" stop-color="#b8692f"/></linearGradient>
+<linearGradient id="dune2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c072"/><stop offset="1" stop-color="#d08a45"/></linearGradient>
+<linearGradient id="seaSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa7e0"/><stop offset="1" stop-color="#cfeaf7"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f84b8"/><stop offset="1" stop-color="#123f63"/></linearGradient>
+<linearGradient id="palace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dfb0"/><stop offset="1" stop-color="#cfa96a"/></linearGradient>
+<linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d1020"/><stop offset=".5" stop-color="#c22a3a"/><stop offset="1" stop-color="#7d1020"/></linearGradient>
+<linearGradient id="robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f4fb5"/><stop offset="1" stop-color="#1b2c6e"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe489"/><stop offset=".5" stop-color="#e0a92e"/><stop offset="1" stop-color="#a66f12"/></linearGradient>
+<linearGradient id="velvet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a3fb0"/><stop offset="1" stop-color="#4a1866"/></linearGradient>
+<linearGradient id="garden" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3ef"/><stop offset=".55" stop-color="#e9f4e0"/><stop offset=".56" stop-color="#7fb85a"/><stop offset="1" stop-color="#3f7a35"/></linearGradient>
+<linearGradient id="dress" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b1d3a"/><stop offset=".45" stop-color="#d6435f"/><stop offset="1" stop-color="#8a1832"/></linearGradient>
+<radialGradient id="spot" cx="50%" cy="40%" r="55%"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/></radialGradient>
+</defs>`;
+
+/* ---------- characters ---------- */
+function curl(x,y,r){ // wig curl
+  return `<g transform="translate(${x},${y})"><circle r="${r}" ${st('#f6f1e4')}/>
+  <path d="M ${-r*.45} 0 A ${r*.45} ${r*.45} 0 1 1 ${r*.2} ${r*.35} A ${r*.25} ${r*.25} 0 1 1 0 0" fill="none" stroke="#bdb3a0" stroke-width="5" stroke-linecap="round"/></g>`;
+}
+function baron(o={}){
+  const m=clamp(o.mouth||0), blink=o.blink||0, wink=o.wink||0, brow=o.brow||0;
+  const eye=(x,closed)=>closed>0.5
+    ? `<path d="M ${x-48} -55 Q ${x} -30 ${x+48} -55" fill="none" stroke="${OL}" stroke-width="9" stroke-linecap="round"/>`
+    : `<ellipse cx="${x}" cy="-60" rx="50" ry="${58*(1-closed)+4}" ${st('#fff')}/>
+       <circle cx="${x+(o.look||8)}" cy="-52" r="20" fill="#1c120c"/><circle cx="${x+(o.look||8)+7}" cy="-60" r="7" fill="#fff"/>`;
+  const mh=20+m*120; // mouth height
+  return `<g>
+  <!-- body -->
+  <path d="M -330 560 Q -320 300 -150 250 L 150 250 Q 320 300 330 560 Z" ${st('url(#green)')}/>
+  <path d="M -150 250 L -60 560 M 150 250 L 60 560" stroke="${OL}" stroke-width="6" fill="none"/>
+  <circle cx="-95" cy="420" r="14" ${st('#e8c24a')}/><circle cx="-110" cy="500" r="14" ${st('#e8c24a')}/>
+  <!-- jabot -->
+  <path d="M -95 225 Q -120 300 -70 330 Q -100 380 -40 400 Q 0 430 40 400 Q 100 380 70 330 Q 120 300 95 225 Z" ${st('#fbf8ef')}/>
+  <path d="M -60 300 Q 0 330 60 300 M -50 365 Q 0 390 50 365" fill="none" stroke="#c9c0ad" stroke-width="5"/>
+  <!-- wig back curls -->
+  ${curl(-200,-20,58)}${curl(-215,80,55)}${curl(-200,180,52)}${curl(200,-20,58)}${curl(215,80,55)}${curl(200,180,52)}
+  <!-- face -->
+  <path d="M -160 -90 Q -175 120 -90 220 Q 0 280 90 220 Q 175 120 160 -90 Q 150 -230 0 -235 Q -150 -230 -160 -90 Z" ${st('url(#skin)')}/>
+  <!-- ears -->
+  <ellipse cx="-168" cy="20" rx="26" ry="44" ${st('url(#skin)')}/><ellipse cx="168" cy="20" rx="26" ry="44" ${st('url(#skin)')}/>
+  ${curl(-175,-110,50)}${curl(175,-110,50)}
+  <!-- eyes & brows -->
+  ${eye(-62,blink)}${eye(62,Math.max(blink,wink))}
+  <path d="M -125 ${-135-brow*25} Q -70 ${-175-brow*35} -15 ${-140-brow*20}" fill="none" stroke="#f3eee2" stroke-width="26" stroke-linecap="round"/>
+  <path d="M 125 ${-135-brow*25+wink*20} Q 70 ${-175-brow*35+wink*25} 15 ${-140-brow*20+wink*15}" fill="none" stroke="#f3eee2" stroke-width="26" stroke-linecap="round"/>
+  <!-- mouth -->
+  <path d="M -95 140 Q 0 ${140+mh*1.6} 95 140 Q 0 ${150+mh*.3} -95 140 Z" ${st('#6e1b1b')}/>
+  <path d="M -80 146 Q 0 ${158+mh*.2} 80 146 L 75 ${146+Math.min(mh*.45,34)} Q 0 ${160+Math.min(mh*.45,34)} -75 ${146+Math.min(mh*.45,34)} Z" fill="#fff" stroke="${OL}" stroke-width="3"/>
+  ${m>.35?`<ellipse cx="0" cy="${140+mh*.75}" rx="${40*m}" ry="${16*m}" fill="#e2606a"/>`:''}
+  <!-- nose -->
+  <ellipse cx="18" cy="55" rx="120" ry="88" ${st('url(#nose)')}/>
+  <ellipse cx="-20" cy="25" rx="34" ry="20" fill="#fff" opacity=".45"/>
+  <!-- hat -->
+  <path d="M -250 -165 Q -200 -330 0 -330 Q 200 -330 250 -165 Q 0 -230 -250 -165 Z" ${st('#5a331a')}/>
+  <path d="M -250 -165 Q 0 -230 250 -165 Q 0 -200 -250 -165 Z" fill="#e2b33f" stroke="${OL}" stroke-width="4"/>
+  <path d="M -270 -160 Q -330 -260 -230 -290 M 270 -160 Q 330 -260 230 -290" fill="none" stroke="${OL}" stroke-width="6"/>
+  </g>`;
+}
+function jim(o={}){
+  const laugh=o.laugh||0, shock=o.shock||0, m=clamp(o.mouth||0);
+  const eyes = laugh>.5
+    ? `<path d="M -80 -20 Q -50 -50 -20 -20 M 20 -20 Q 50 -50 80 -20" fill="none" stroke="${OL}" stroke-width="9" stroke-linecap="round"/>`
+    : `<circle cx="-50" cy="-25" r="${26+shock*8}" ${st('#fff')}/><circle cx="50" cy="-25" r="${26+shock*8}" ${st('#fff')}/>
+       <circle cx="-46" cy="-22" r="${12-shock*4}" fill="#1c120c"/><circle cx="54" cy="-22" r="${12-shock*4}" fill="#1c120c"/>`;
+  const mouth = shock>.3
+    ? `<ellipse cx="0" cy="95" rx="30" ry="${30+m*20}" ${st('#6e1b1b')}/>`
+    : `<path d="M -60 70 Q 0 ${120+laugh*50+m*30} 60 70 Z" ${st('#6e1b1b')}/><path d="M -50 74 Q 0 88 50 74 L 48 86 Q 0 98 -48 86 Z" fill="#fff"/>`;
+  return `<g>
+  <path d="M -230 470 Q -220 230 -110 200 L 110 200 Q 220 230 230 470 Z" ${st('#c8333a')}/>
+  <path d="M -60 200 L 0 300 L 60 200" ${st('#fff')}/>
+  <ellipse cx="-155" cy="0" rx="26" ry="38" ${st('url(#skin2)')}/><ellipse cx="155" cy="0" rx="26" ry="38" ${st('url(#skin2)')}/>
+  <path d="M -150 -40 Q -160 150 0 190 Q 160 150 150 -40 Q 140 -170 0 -175 Q -140 -170 -150 -40 Z" ${st('url(#skin2)')}/>
+  <!-- hair spikes -->
+  <path d="M -160 -40 L -190 -120 L -140 -130 L -170 -210 L -90 -190 L -80 -280 L -20 -205 L 20 -300 L 60 -200 L 120 -260 L 120 -180 L 190 -190 L 150 -110 L 175 -50 Q 120 -140 0 -140 Q -110 -140 -160 -40 Z" ${st('#e8452c')}/>
+  <!-- freckles -->
+  ${[-95,-80,-105,80,95,105].map((x,i)=>`<circle cx="${x}" cy="${35+(i%3)*12}" r="5" fill="#c97a4c"/>`).join('')}
+  ${eyes}
+  <!-- glasses -->
+  <circle cx="-50" cy="-25" r="48" fill="none" stroke="${OL}" stroke-width="7"/><circle cx="50" cy="-25" r="48" fill="none" stroke="${OL}" stroke-width="7"/>
+  <path d="M -2 -25 L 2 -25" stroke="${OL}" stroke-width="7"/>
+  <path d="M -95 ${-80-shock*25} Q -50 ${-100-shock*25} -10 ${-82-shock*20} M 10 ${-82-shock*20} Q 50 ${-100-shock*25} 95 ${-80-shock*25}" fill="none" stroke="#b8331f" stroke-width="12" stroke-linecap="round"/>
+  <ellipse cx="0" cy="35" rx="22" ry="16" fill="#e8a27a" stroke="${OL}" stroke-width="4"/>
+  ${mouth}
+  </g>`;
+}
+
+/* ---------- backgrounds ---------- */
+function study(t){
+  let s=`<rect width="1080" height="1920" fill="url(#studyBg)"/>`;
+  // bookshelves
+  for(let r=0;r<5;r++){
+    const y=150+r*330;
+    s+=`<rect x="0" y="${y+250}" width="1080" height="30" fill="#3d2515"/>`;
+    let x=20;
+    for(let i=0;i<14;i++){const w=40+((i*37+r*13)%40),h=170+((i*53+r*7)%70);
+      const c=['#8a2c2c','#2f5a7a','#5d7a2f','#8a6a2c','#5a2f7a','#2c7a6a'][(i+r)%6];
+      s+=`<rect x="${x}" y="${y+250-h}" width="${w}" height="${h}" fill="${c}" stroke="#1a0f08" stroke-width="4" opacity=".85"/>`;x+=w+6;}
+  }
+  // window light
+  s+=`<path d="M 700 0 L 1080 0 L 1080 1920 L 300 1920 Z" fill="#ffdca0" opacity=".10"/>`;
+  return s;
+}
+function desert(t){
+  const sh=t*60;
+  let s=`<rect width="1080" height="1920" fill="url(#desertSky)"/>
+  <circle cx="760" cy="900" r="190" fill="#ffe6a0" opacity=".95"/>`;
+  const dune=(base,amp,len,off,fill,op=1)=>{let d=`M -50 1920 L -50 ${base}`;
+    for(let x=-50;x<=1130;x+=30){d+=` L ${x} ${base+Math.sin((x+off)/len)*amp+Math.sin((x+off)/(len*.37))*amp*.3}`}
+    return `<path d="${d} L 1130 1920 Z" fill="${fill}" opacity="${op}"/>`};
+  s+=dune(1020,40,260,sh*.3,'#c4724a',.9);
+  // distant palms/minaret silhouettes
+  s+=`<g transform="translate(${180-sh*.3 % 1400},0)" fill="#7a3d34" opacity=".8"><rect x="0" y="830" width="40" height="220"/><path d="M -10 830 Q 20 760 50 830 Z"/><circle cx="20" cy="790" r="10"/>
+    <ellipse cx="120" cy="980" rx="90" ry="70"/><rect x="100" y="940" width="40" height="100"/></g>`;
+  s+=dune(1180,50,300,sh*.6,'url(#dune1)');
+  s+=dune(1420,60,340,sh*1.2,'url(#dune2)');
+  return s;
+}
+
+/* ---------- scenes (local time lt, duration d) ---------- */
+function horse(t,gal){
+  const a=Math.sin(t*14)*gal, b=Math.sin(t*14+Math.PI)*gal;
+  const leg=(x,y,ang,len)=>`<g transform="translate(${x},${y}) rotate(${ang})"><rect x="-17" y="0" width="34" height="${len}" rx="16" ${st('#7a4320')}/><rect x="-20" y="${len-22}" width="40" height="28" rx="6" ${st('#2b1a10')}/></g>`;
+  return `<g>
+  ${leg(-150,60,25*a,190)}${leg(150,60,-25*b,190)}
+  <path d="M -230 0 Q -330 40 -300 170 Q -280 90 -240 60" ${st('#3a2010')}/>
+  <ellipse cx="0" cy="20" rx="250" ry="105" ${st('#9a5a2c')}/>
+  ${leg(-120,70,-28*a,190)}${leg(180,70,28*b,190)}
+  <path d="M 170 -40 Q 240 -200 320 -230 L 400 -160 Q 380 -110 320 -120 Q 280 -40 240 40 Z" ${st('#9a5a2c')}/>
+  <path d="M 190 -60 Q 230 -190 300 -230 Q 250 -150 220 -40 Z" fill="#3a2010"/>
+  <circle cx="335" cy="-190" r="8" fill="#1c120c"/>
+  <path d="M 300 -235 L 315 -275 L 330 -230" ${st('#9a5a2c')}/>
+  <!-- saddle cloth -->
+  <path d="M -90 -70 L 90 -70 L 110 70 L -110 70 Z" ${st('#2f5aa8')}/>
+  <path d="M -110 60 L 110 60" stroke="#f2c14e" stroke-width="12"/>
+  </g>`;
+}
+function rider(){
+  return `<g>
+  <path d="M -70 -60 Q -90 -220 0 -240 Q 90 -220 70 -60 Z" ${st('#e9e2cf')}/>
+  <path d="M -70 -60 L -40 90 L 60 90 L 70 -60 Z" ${st('#2c8a6e')}/>
+  <path d="M 40 -170 Q 180 -150 230 -120" fill="none" stroke="${OL}" stroke-width="22" stroke-linecap="round"/>
+  <path d="M 40 -170 Q 180 -150 230 -120" fill="none" stroke="#e9e2cf" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="0" cy="-300" r="62" ${st('#c98d5a')}/>
+  <path d="M -30 -265 Q 0 -215 40 -265 Q 10 -250 -30 -265 Z" fill="#2b1a10"/>
+  <circle cx="25" cy="-310" r="7" fill="#1c120c"/>
+  <path d="M -75 -330 Q -80 -420 0 -420 Q 85 -420 75 -330 Q 0 -350 -75 -330 Z" ${st('#fff7e0')}/>
+  <circle cx="0" cy="-385" r="14" ${st('#e0384a')}/>
+  <path d="M 0 -398 Q -20 -470 25 -480" fill="none" stroke="#e8f0ff" stroke-width="10" stroke-linecap="round"/>
+  <!-- leg + boot -->
+  <path d="M 0 60 L 30 220" stroke="${OL}" stroke-width="58" stroke-linecap="round"/>
+  <path d="M 0 60 L 30 220" stroke="#e9e2cf" stroke-width="44" stroke-linecap="round"/>
+  <path d="M 5 210 L 70 210 Q 120 215 125 250 L 60 255 L 55 280 L 20 280 L 15 255 Z" ${st('#b0281f')}/>
+  </g>`;
+}
+function S_baronIntro(lt,d,T){
+  const z=1+lt*.05;
+  return `${study(T)}<g transform="translate(540,900) scale(${1.4*z}) rotate(${Math.sin(lt*3)*2})">${baron({mouth:env(T)*1.1,brow:env(T)*.7,blink:(lt%1.6<.08)?1:0})}</g>`;
+}
+function S_shh(lt,d,T){
+  const b=`<g transform="translate(330,1100) scale(1.05) rotate(-4)">${baron({mouth:env(T),brow:-.4,look:25})}</g>`;
+  const j=`<g transform="translate(830,${1240+Math.abs(Math.sin(lt*16))*-18}) scale(.95) rotate(${Math.sin(lt*16)*4})">${jim({laugh:1,mouth:.8})}</g>`;
+  // raised finger of baron
+  const f=`<g transform="translate(560,${880-Math.sin(lt*10)*6})"><rect x="-25" y="-70" width="50" height="120" rx="24" ${st('#fbf8ef')}/><rect x="-14" y="-150" width="28" height="100" rx="14" ${st('url(#skin)')}/></g>`;
+  return `${study(T)}<g transform="translate(540,960) scale(${1+lt*.04}) translate(-540,-960)">${b}${j}${f}</g>`;
+}
+function S_rider(lt,d,T){
+  const bob=Math.sin(lt*14)*14;
+  return `${desert(T)}<g transform="translate(${430+lt*40},${1180+bob}) scale(1.55)">
+   ${horse(lt,1)}<g transform="translate(-10,-80)">${rider()}</g></g>
+   <g opacity=".5">${[0,1,2,3].map(i=>`<ellipse cx="${200-((lt*500+i*90)%400)}" cy="${1560+i*8}" rx="${40+i*10}" ry="${16+i*4}" fill="#f6d39a"/>`).join('')}</g>`;
+}
+function S_stirrup(lt,d,T){
+  const sw=Math.sin(lt*6)*3, z=1+lt*.08, pulse=.75+Math.sin(lt*8)*.25;
+  return `${desert(T*0.2)}<rect width="1080" height="1920" fill="#000" opacity=".25"/>
+  <g transform="translate(540,960) scale(${z}) translate(-540,-960)">
+   <!-- horse flank -->
+   <path d="M -100 300 Q 540 120 1180 300 L 1180 1000 Q 540 1150 -100 1000 Z" ${st('#9a5a2c')}/>
+   <path d="M -100 520 Q 540 400 1180 520 L 1180 760 Q 540 660 -100 760 Z" ${st('#2f5aa8')}/>
+   <path d="M -100 740 Q 540 650 1180 740" stroke="#f2c14e" stroke-width="22" fill="none"/>
+   <g transform="rotate(${sw} 540 500)">
+    <rect x="650" y="500" width="60" height="510" ${st('#5a331a')}/>
+    <!-- stirrup -->
+    <path d="M 560 1170 Q 560 1000 680 1000 Q 800 1000 800 1170 L 780 1170 Q 780 1030 680 1030 Q 580 1030 580 1170 Z" ${st('url(#gold)')}/>
+    <!-- leg & boot -->
+    <path d="M 300 560 L 420 1020" stroke="${OL}" stroke-width="150" stroke-linecap="round"/>
+    <path d="M 300 560 L 420 1020" stroke="#e9e2cf" stroke-width="136" stroke-linecap="round"/>
+    <path d="M 330 960 L 520 980 Q 700 990 820 1060 Q 860 1100 820 1150 L 640 1165 L 560 1168 L 545 1290 L 420 1290 L 405 1170 L 340 1160 Z" ${st('#b0281f')}/>
+    <path d="M 340 1005 L 520 1015" stroke="#f2c14e" stroke-width="16"/>
+    <circle cx="480" cy="1235" r="${160*pulse}" fill="url(#glow)"/>
+    <path d="M 420 1170 L 545 1170 L 545 1290 L 420 1290 Z" fill="#7a150f" stroke="${OL}" stroke-width="${SW}"/>
+    <rect x="560" y="1150" width="240" height="34" rx="10" ${st('url(#gold)')}/>
+   </g>
+   <!-- arrow -->
+   <g transform="translate(${200+Math.sin(lt*8)*15},1300) rotate(-35)"><path d="M 0 0 L 150 0 L 150 -30 L 220 20 L 150 70 L 150 40 L 0 40 Z" ${st('#fff')}/></g>
+  </g>`;
+}
+function S_ship(lt,d,T){
+  const roll=Math.sin(lt*2.4)*4, bob=Math.sin(lt*2.4+1)*14;
+  let waves='';
+  for(let k=0;k<6;k++){let p=`M -60 ${1150+k*130}`;for(let x=-60;x<=1140;x+=40)p+=` L ${x} ${1150+k*130+Math.sin(x/70+lt*(2+k*.4)+k)*12}`;
+    waves+=`<path d="${p} L 1140 1920 L -60 1920 Z" fill="url(#sea)" opacity="${.55+k*.08}"/>`;
+    if(k==1)waves+=ship();}
+  function ship(){return `<g transform="translate(${360+lt*60},${1080+bob}) rotate(${roll})">
+    <path d="M -280 0 L 300 0 Q 260 150 160 170 L -180 170 Q -260 120 -280 0 Z" ${st('#7a4320')}/>
+    <path d="M -270 40 L 290 40" stroke="#f2c14e" stroke-width="10"/>
+    ${[-160,-60,40,140].map(x=>`<circle cx="${x}" cy="95" r="16" ${st('#2b1a10')}/>`).join('')}
+    <rect x="-12" y="-560" width="24" height="560" ${st('#5a331a')}/><rect x="-162" y="-420" width="20" height="420" ${st('#5a331a')}/>
+    <path d="M -5 -520 Q 130 -420 -5 -300 Z M -5 -280 Q 160 -170 -5 -40 Z" ${st('#fff8e8')}/>
+    <path d="M -152 -380 Q -40 -290 -152 -200 Z M -152 -180 Q -30 -100 -152 -20 Z" ${st('#fff8e8')}/>
+    <path d="M 12 -560 L 120 -530 L 12 -500 Z" ${st('#c8333a')}/></g>`}
+  return `<rect width="1080" height="1920" fill="url(#seaSky)"/>
+  ${[0,1,2].map(i=>`<g transform="translate(${(i*420+lt*40)%1400-200},${250+i*170})" fill="#fff" opacity=".9"><ellipse rx="120" ry="45"/><ellipse cx="70" cy="-25" rx="80" ry="50"/><ellipse cx="-60" cy="-15" rx="70" ry="40"/></g>`).join('')}
+  <!-- european city on horizon -->
+  <g fill="#7d8db3" stroke="#4a5577" stroke-width="4">
+   <rect x="640" y="1000" width="80" height="160"/><path d="M 630 1000 L 680 900 L 730 1000 Z"/>
+   <rect x="740" y="1040" width="120" height="120"/><rect x="880" y="960" width="60" height="200"/><path d="M 870 960 L 910 860 L 950 960 Z"/>
+   <rect x="960" y="1050" width="130" height="110"/><rect x="560" y="1060" width="70" height="100"/>
+  </g>
+  ${waves}`;
+}
+function king(o={}){
+  return `<g>
+  <!-- legs -->
+  <path d="M -60 520 L -90 860" stroke="${OL}" stroke-width="64" stroke-linecap="round"/><path d="M -60 520 L -90 860" stroke="#fbf8ef" stroke-width="50" stroke-linecap="round"/>
+  <path d="M 60 520 L 130 850" stroke="${OL}" stroke-width="64" stroke-linecap="round"/><path d="M 60 520 L 130 850" stroke="#fbf8ef" stroke-width="50" stroke-linecap="round"/>
+  ${shoe(-110,880,-1,.8)}${shoe(150,870,1,.8)}
+  <!-- robe -->
+  <path d="M -260 560 Q -230 120 -120 60 L 120 60 Q 230 120 260 560 Q 0 600 -260 560 Z" ${st('url(#robe)')}/>
+  ${[[-170,250],[-110,420],[160,300],[100,480],[-40,300],[40,190]].map(([x,y])=>`<path d="M ${x} ${y-18} L ${x+12} ${y} L ${x} ${y+18} L ${x-12} ${y} Z" fill="#f2c14e"/>`).join('')}
+  <path d="M -260 560 Q 0 600 260 560" stroke="#fbf8ef" stroke-width="30" fill="none"/>
+  <path d="M -30 60 L -20 560 M 30 60 L 20 560" stroke="#f2c14e" stroke-width="10"/>
+  <!-- wig -->
+  ${[-150,-170,-160,150,170,160].map((x,i)=>`<circle cx="${x}" cy="${-60+(i%3)*90}" r="70" ${st('#2b1a14')}/>`).join('')}
+  <path d="M -110 -120 Q -120 40 0 60 Q 120 40 110 -120 Q 100 -220 0 -220 Q -100 -220 -110 -120 Z" ${st('url(#skin)')}/>
+  <circle cx="-40" cy="-90" r="12" fill="#1c120c"/><circle cx="40" cy="-90" r="12" fill="#1c120c"/>
+  <path d="M -70 -125 Q -40 -140 -15 -125 M 15 -125 Q 40 -140 70 -125" stroke="#2b1a14" stroke-width="8" fill="none"/>
+  <path d="M 0 -80 Q 25 -30 0 -20" ${st('url(#skin)')}/>
+  <path d="M -40 10 Q 0 ${30+(o.mouth||0)*40} 40 10" ${st('#6e1b1b')}/>
+  <path d="M -45 -5 Q -20 -15 0 -5 Q 20 -15 45 -5" stroke="#2b1a14" stroke-width="8" fill="none"/>
+  ${[-130,-70,0,70,130].map(x=>`<circle cx="${x}" cy="-220" r="62" ${st('#2b1a14')}/>`).join('')}
+  <!-- crown -->
+  <path d="M -95 -250 L -110 -360 L -55 -300 L 0 -380 L 55 -300 L 110 -360 L 95 -250 Z" ${st('url(#gold)')}/>
+  <circle cx="0" cy="-290" r="14" ${st('#d6304a')}/>
+  </g>`;
+}
+function shoe(x,y,dir,s){
+  return `<g transform="translate(${x},${y}) scale(${dir*s},${s})">
+   <path d="M -70 -40 Q 40 -60 120 -10 Q 150 15 120 30 L -30 30 L -40 90 L -90 90 L -95 20 Q -110 -20 -70 -40 Z" ${st('#fbf3df')}/>
+   <path d="M -40 30 L -40 90 L -90 90 L -95 25 Z" ${st('#d01e2c')}/>
+   <path d="M -30 30 L 120 30" stroke="#d01e2c" stroke-width="10"/>
+   <rect x="-10" y="-60" width="70" height="34" rx="6" ${st('url(#gold)')}/>
+  </g>`;
+}
+function palaceBg(){
+  let s=`<rect width="1080" height="1920" fill="url(#palace)"/>`;
+  for(const x of [80,1000]) s+=`<rect x="${x-60}" y="0" width="120" height="1500" ${st('#efe2c0')}/><rect x="${x-80}" y="1450" width="160" height="60" ${st('#e2cf9f')}/>`;
+  s+=`<path d="M 0 0 L 320 0 Q 250 600 360 1100 Q 150 1000 0 1100 Z" ${st('url(#curtain)')}/><path d="M 1080 0 L 760 0 Q 830 600 720 1100 Q 930 1000 1080 1100 Z" ${st('url(#curtain)')}/>`;
+  // checker floor
+  for(let r=0;r<8;r++)for(let c=-4;c<13;c++){const y0=1500+r*r*8+r*40,y1=1500+(r+1)*(r+1)*8+(r+1)*40;
+    const f=(v,yy)=>540+(v*120-540)*(0.6+(yy-1500)/700);
+    s+=`<path d="M ${f(c,y0)} ${y0} L ${f(c+1,y0)} ${y0} L ${f(c+1,y1)} ${y1} L ${f(c,y1)} ${y1} Z" fill="${(r+c)%2?'#2b1a14':'#f5ecd6'}"/>`;}
+  return s;
+}
+function S_king(lt,d,T){
+  // zoom from full body toward the shoes
+  const p=ease(clamp((lt-1.6)/(d-1.8)));
+  const sc=lerp(1,2.3,p), Y=lerp(960,1400,p);
+  return `${palaceBg()}<g transform="translate(540,960) scale(${sc}) translate(-540,${-Y})">
+   <g transform="translate(540,620) scale(1.05) rotate(${Math.sin(lt*2)*1.5})">${king({mouth:env(T)*.4})}</g></g>
+   ${p>.6?`<g opacity="${(p-.6)*2.5}">${[0,1,2,3,4,5].map(i=>{const a=i*1.05+lt*2;return `<path d="M ${540+Math.cos(a)*380} ${1250+Math.sin(a)*260} l 0 -40 l 12 28 l 28 12 l -28 12 l -12 28 l -12 -28 l -28 -12 l 28 -12 z" fill="#fff6b0"/>`}).join('')}</g>`:''}`;
+}
+function S_cushion(lt,d,T){
+  const z=1+lt*.05;
+  let rays='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2+lt*.4;rays+=`<path d="M 540 900 L ${540+Math.cos(a)*1400} ${900+Math.sin(a)*1400} L ${540+Math.cos(a+.12)*1400} ${900+Math.sin(a+.12)*1400} Z" fill="#ffe9a8" opacity=".12"/>`}
+  // a commoner being turned away
+  const peas=`<g transform="translate(${-60+Math.min(lt,1)*170 - Math.max(0,lt-1.2)*300},1500) scale(.8)">
+    <path d="M -90 300 Q -80 120 0 110 Q 80 120 90 300 Z" ${st('#8a7a5a')}/>
+    <circle cx="0" cy="40" r="70" ${st('url(#skin2)')}/><path d="M -70 20 Q 0 -60 70 20 Q 0 -10 -70 20 Z" ${st('#6b4a2a')}/>
+    <circle cx="20" cy="40" r="8" fill="#1c120c"/><path d="M 0 80 Q 20 70 40 85" stroke="${OL}" stroke-width="6" fill="none"/>
+    <path d="M -60 110 L -110 -20 L -140 -70" ${st('#3a3a3a')}/></g>`;
+  const guard=`<g transform="translate(900,1460)"><rect x="-10" y="-500" width="20" height="760" ${st('#5a331a')}/><path d="M -40 -500 L 0 -600 L 40 -500 Z" ${st('#c9d0d8')}/>
+    <path d="M -100 260 Q -90 0 0 -20 Q 90 0 100 260 Z" ${st('url(#robe)')}/><circle cx="0" cy="-80" r="70" ${st('url(#skin)')}/>
+    <path d="M -75 -100 Q 0 -200 75 -100 Z" ${st('#c9d0d8')}/><path d="M -30 -60 L 30 -60" stroke="${OL}" stroke-width="7"/>
+    <circle cx="-25" cy="-90" r="8" fill="#1c120c"/><circle cx="25" cy="-90" r="8" fill="#1c120c"/>
+    <path d="M -55 -115 L -10 -100 M 55 -115 L 10 -100" stroke="${OL}" stroke-width="8"/></g>`;
+  return `<rect width="1080" height="1920" fill="#3a1450"/>${rays}<circle cx="540" cy="900" r="520" fill="url(#spot)"/>
+  <g transform="translate(540,960) scale(${z}) translate(-540,-960)">
+   <rect x="400" y="1060" width="280" height="420" ${st('url(#gold)')}/>
+   <path d="M 230 1000 Q 540 880 850 1000 Q 880 1080 820 1110 Q 540 1170 260 1110 Q 200 1080 230 1000 Z" ${st('url(#velvet)')}/>
+   ${[250,830].map(x=>`<path d="M ${x} 1080 L ${x} 1180" stroke="#e0a92e" stroke-width="10"/><path d="M ${x-20} 1170 L ${x+20} 1170 L ${x+10} 1230 L ${x-10} 1230 Z" ${st('url(#gold)')}/>`).join('')}
+   ${shoe(560,960+Math.sin(lt*3)*8,1,2.1)}
+   <path d="M 470 660 L 455 590 L 500 625 L 540 570 L 580 625 L 625 590 L 610 660 Z" ${st('url(#gold)')} transform="translate(0,${Math.sin(lt*3)*10})"/>
+  </g>${peas}${guard}`;
+}
+function lady(lt){
+  const sway=Math.sin(lt*2.2)*3;
+  return `<g transform="rotate(${sway})">
+   <!-- skirt lifted -->
+   <path d="M -60 120 Q -330 420 -360 760 Q 0 820 360 760 Q 330 420 60 120 Z" ${st('url(#dress)')}/>
+   <path d="M -360 760 Q 0 820 360 760 Q 0 720 -360 760 Z" ${st('#fbf3df')}/>
+   ${shoe(-70,820,-1,.75)}${shoe(110,815,1,.75)}
+   <path d="M -100 830 L -95 760 M 120 825 L 115 760" stroke="#fbf8ef" stroke-width="34" stroke-linecap="round"/>
+   <!-- bodice -->
+   <path d="M -95 -120 Q -110 40 -60 140 L 60 140 Q 110 40 95 -120 Z" ${st('url(#dress)')}/>
+   <path d="M -120 -130 Q 0 -60 120 -130 Q 140 -90 100 -80 Q 0 -30 -100 -80 Q -140 -90 -120 -130 Z" ${st('#fbf8ef')}/>
+   <!-- arm with cane -->
+   <path d="M 90 -90 Q 190 0 230 130" stroke="${OL}" stroke-width="54" stroke-linecap="round" fill="none"/><path d="M 90 -90 Q 190 0 230 130" stroke="url(#dress)" stroke-width="40" stroke-linecap="round" fill="none"/>
+   <rect x="222" y="120" width="16" height="720" ${st('#2b1a10')}/><circle cx="230" cy="130" r="28" ${st('url(#gold)')}/>
+   <path d="M -90 -90 Q -170 0 -110 80" stroke="${OL}" stroke-width="54" stroke-linecap="round" fill="none"/><path d="M -90 -90 Q -170 0 -110 80" stroke="url(#dress)" stroke-width="40" stroke-linecap="round" fill="none"/>
+   <!-- head -->
+   <path d="M -110 -260 Q -150 -150 -100 -110 L 100 -110 Q 150 -150 110 -260 Z" fill="#5a2f1a" stroke="${OL}" stroke-width="${SW}"/>
+   <ellipse cx="0" cy="-250" rx="78" ry="92" ${st('url(#skin2)')}/>
+   <path d="M -40 -265 Q -25 -285 -10 -265 M 10 -265 Q 25 -285 40 -265" stroke="${OL}" stroke-width="7" fill="none"/>
+   <path d="M -45 -290 Q -25 -305 -5 -292 M 5 -292 Q 25 -305 45 -290" stroke="#5a2f1a" stroke-width="7" fill="none"/>
+   <path d="M -25 -205 Q 0 -190 25 -205" stroke="#b0283a" stroke-width="9" fill="none" stroke-linecap="round"/>
+   <circle cx="-45" cy="-225" r="14" fill="#f2909a" opacity=".6"/><circle cx="45" cy="-225" r="14" fill="#f2909a" opacity=".6"/>
+   <!-- hat -->
+   <ellipse cx="0" cy="-330" rx="210" ry="48" ${st('#2b1a14')}/>
+   <path d="M -100 -340 Q -95 -440 0 -440 Q 95 -440 100 -340 Z" ${st('#2b1a14')}/>
+   <path d="M 60 -400 Q 200 -520 260 -380 Q 200 -440 80 -360 Z" ${st('#fbf8ef')}/>
+   <path d="M 70 -390 Q 170 -470 230 -400" stroke="#d8cfbd" stroke-width="5" fill="none"/>
+  </g>`;
+}
+function S_lady(lt,d,T){
+  let bushes='';for(let i=0;i<7;i++)bushes+=`<circle cx="${i*170}" cy="1580" r="${120+(i%2)*30}" ${st('#2f6b2a')}/>`+
+    [0,1,2].map(k=>`<circle cx="${i*170-40+k*40}" cy="${1520+(k%2)*40}" r="16" ${st('#e0405a')}/>`).join('');
+  return `<rect width="1080" height="1920" fill="url(#garden)"/>
+   <g fill="#e8dcc0" stroke="#9b8a66" stroke-width="5"><rect x="140" y="640" width="800" height="420"/><path d="M 120 650 L 540 460 L 960 650 Z"/>
+   ${[0,1,2,3,4].map(i=>`<rect x="${190+i*150}" y="720" width="80" height="140" fill="#8fb4d6"/>`).join('')}</g>
+   <rect x="0" y="1050" width="1080" height="30" fill="#5f9a46"/>
+   ${bushes}<g transform="translate(540,${830}) scale(${1.0+lt*.03})">${lady(lt)}</g>`;
+}
+function S_final(lt,d,T){
+  const wink=lt>0.9?1:0;
+  return `${study(T)}<g transform="translate(540,960) scale(${1+lt*.05}) translate(-540,-960)">
+   <g transform="translate(330,1060) scale(1.05) rotate(${Math.sin(lt*3)*2})">${baron({mouth:env(T),wink,brow:.6,look:30})}</g>
+   <g transform="translate(830,1250) scale(.95)">${jim({shock:1,mouth:Math.abs(Math.sin(lt*2))})}</g>
+   <g fill="#fff" stroke="${OL}" stroke-width="6" opacity="${clamp((lt-.3)*3)}" transform="translate(830,880)">
+     <path d="M -30 -110 Q -30 -170 20 -170 Q 70 -170 70 -120 Q 70 -80 25 -65 L 25 -30 L -10 -30 L -10 -85 Q 35 -95 35 -120 Q 35 -140 18 -140 Q 0 -140 0 -110 Z"/><circle cx="8" cy="10" r="22"/></g>
+  </g>`;
+}
+
+/* ---------- timeline ---------- */
+const SCENES=[
+ [0.00,2.10,S_baronIntro],[2.10,4.70,S_shh],[4.70,7.00,S_rider],[7.00,9.80,S_stirrup],
+ [9.80,13.30,S_ship],[13.30,17.25,S_king],[17.25,19.55,S_cushion],[19.55,23.50,S_lady],[23.50,27.00,S_final]];
+const CAPS=[
+ [0.00,'Каблуки придумали'],[1.15,'для мужчин!'],[2.15,'Тише, Джим'],[3.40,'не смейся!'],
+ [4.78,'Персидские всадники'],[5.97,'носили каблук'],[7.08,'чтобы нога'],[7.75,'не выскальзывала'],[8.64,'из стремени'],
+ [9.87,'В XVI веке'],[11.10,'мода пришла'],[12.18,'в Европу'],[13.36,'Король Людовик XIV'],[15.59,'носил красные каблуки'],
+ [17.31,'только для знати'],[19.62,'Женщины'],[20.41,'стали носить каблуки'],[21.73,'чтобы выглядеть'],[22.55,'мужественнее'],
+ [23.55,'Так кто у кого'],[24.32,'украл моду, Джим?']];
+window.renderFrame=function(T){
+  const sc=SCENES.find(s=>T>=s[0]&&T<s[1])||SCENES[SCENES.length-1];
+  const lt=T-sc[0], d=sc[1]-sc[0];
+  const punch=1+0.04*Math.max(0,1-lt/0.18); // small zoom punch on each cut
+  document.getElementById('stage').innerHTML=`<svg width="1080" height="1920" viewBox="0 0 1080 1920">${DEFS}
+   <g transform="translate(540,960) scale(${punch}) translate(-540,-960)">${sc[2](lt,d,T)}</g>
+   <rect width="1080" height="1920" fill="url(#vig)"/></svg>`;
+  let c='';for(const [t0,txt] of CAPS) if(T>=t0) c=txt;
+  const cap=document.getElementById('cap');
+  const c0=CAPS.filter(x=>T>=x[0]).pop(); const age=c0?T-c0[0]:1;
+  cap.textContent=c; cap.style.transform=`scale(${1+0.12*Math.max(0,1-age/0.12)})`;
+};
+</script></body></html>
