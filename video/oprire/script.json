@@ -1,0 +1,11 @@
+[
+ {"id":"hook","text":"Unde ai voie să oprești mașina? Toate distanțele din regulile Moldovei, într-un minut. Hai, frate, căutăm loc să oprim după plăcinte!"},
+ {"id":"m5","text":"Prima idee: lângă trecerea de pietoni. Înainte de zebră, nu oprim mai aproape de cinci metri. După zebră, poți imediat."},
+ {"id":"m15","text":"Încercăm la intersecție. Nu, frate! Mai aproape de cincisprezece metri de intersecție nu oprim, nici înainte, nici după."},
+ {"id":"m25","text":"Lângă stația de autobuz? Dacă încurci autobuzul, oprirea e interzisă mai aproape de douăzeci și cinci de metri."},
+ {"id":"m50","text":"Ieșim din oraș și dăm de calea ferată. De la trecerea la nivel cu calea ferată stăm la cel puțin cincizeci de metri."},
+ {"id":"m100","text":"Urmează o curbă periculoasă. Dacă vizibilitatea e mai mică de o sută de metri, nu oprești pe carosabil."},
+ {"id":"m6","text":"Și pe un drum îngust, cu partea carosabilă mai mică de șase metri, staționarea e interzisă."},
+ {"id":"bonus","text":"Bonus: tractezi un frate stricat? Cablul are patru până la șase metri, iar bara rigidă, maxim trei."},
+ {"id":"outro","text":"Până la urmă am oprit în parcare și am luat plăcintele. Ține minte aceste șase cifre, frate, și abonează-te!"}
+]
