@@ -25,9 +25,11 @@ CX, CY = W / 2, H / 2
 def ease(t):
     return t * t * (3 - 2 * t)
 
-def frame(img_id, cam, t, tsec):
+def frame(img_id, cam, t, tsec, override=None):
     """t: 0..1 прогресс сцены, tsec: время в секундах (для «дыхания» камеры)."""
     im, d = load(img_id)
+    if override is not None:  # кадр с оживлённым лицом (тот же размер, что исходник)
+        im = cv2.resize(override, (W, H), interpolation=cv2.INTER_LANCZOS4)
     e = ease(t)
     flat = img_id in FLAT
     par = 0.0 if flat else 1.0

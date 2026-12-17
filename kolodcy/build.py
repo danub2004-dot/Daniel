@@ -75,7 +75,7 @@ for i, sc in enumerate(script):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", a, "-af",
         f"adelay={int(LEAD*1000)}:all=1,apad,atrim=0:{real_len:.3f}", "-ar", "44100", "-ac", "2", pa], check=True)
     audio_parts.append(pa)
-    scenes.append((sc["img"], sc.get("cam", "in"), n, t))
+    scenes.append((i, sc["img"], sc.get("cam", "in"), n, t))
     t += real_len
     print(f"{i:2d} {sc['who']} {real_len:5.2f}s img {sc['img']} cam {sc.get('cam')}", flush=True)
 TOTAL = t
@@ -89,9 +89,15 @@ subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "
 enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
     "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
     "-pix_fmt", "yuv420p", "build/video.mp4"], stdin=subprocess.PIPE)
-for img_id, cam, n, t0 in scenes:
+import cv2
+for i, img_id, cam, n, t0 in scenes:
+    last = None
     for f in range(n):
-        enc.stdin.write(parallax.frame(img_id, cam, f / max(n - 1, 1), t0 + f / FPS).tobytes())
+        p = f"anim/{i:02d}/{f // 2:04d}.png"   # лица анимированы с частотой 15 к/с
+        if os.path.exists(p) and (f % 2 == 0 or last is None):
+            last = cv2.imread(p)
+        ov = last if os.path.exists(f"anim/{i:02d}") else None
+        enc.stdin.write(parallax.frame(img_id, cam, f / max(n - 1, 1), t0 + f / FPS, ov).tobytes())
 enc.stdin.close(); enc.wait()
 
 # ---- финальная сборка: субтитры + голос + музыка (приглушается под речь) ----
