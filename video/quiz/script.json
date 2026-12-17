@@ -1,0 +1,16 @@
+[
+ {"id":"hook","text":"Pariu că nu știi toate șase? Distanțele la care nu ai voie să oprești. Ultima e capcană!"},
+ {"id":"q1","text":"Zebra. Cât de aproape de ea ai voie să oprești?"},
+ {"id":"a1","text":"Cinci metri! Iar după zebră, poți imediat."},
+ {"id":"q2","text":"Intersecția?"},
+ {"id":"a2","text":"Cincisprezece metri. Și înainte, și după!"},
+ {"id":"q3","text":"Stația de autobuz?"},
+ {"id":"a3","text":"Douăzeci și cinci, dacă încurci autobuzul."},
+ {"id":"q4","text":"Calea ferată?"},
+ {"id":"a4","text":"Cincizeci de metri, frate!"},
+ {"id":"q5","text":"Curbă periculoasă. Sub ce vizibilitate nu oprești pe carosabil?"},
+ {"id":"a5","text":"O sută de metri!"},
+ {"id":"q6","text":"Și capcana: drum îngust. Sub ce lățime e interzisă staționarea?"},
+ {"id":"a6","text":"Șase metri! Atenție: staționarea, nu oprirea!"},
+ {"id":"outro","text":"Câte ai ghicit? Scrie în comentarii și abonează-te!"}
+]
