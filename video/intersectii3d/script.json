@@ -1,0 +1,16 @@
+[
+ {"id":"hook","text":"Cine trece primul? Șase situații din intersecție. Pariu că greșești la ultima!"},
+ {"id":"q1","text":"Drumuri egale, fără indicatoare. Cine trece primul: tu sau roșul?"},
+ {"id":"a1","text":"Roșul! Pe drumuri egale cedezi celui din dreapta."},
+ {"id":"q2","text":"Acum ești pe drumul cu prioritate. Roșul e tot în dreapta. Cine trece?"},
+ {"id":"a2","text":"Tu! Drumul cu prioritate bate regula dreptei."},
+ {"id":"q3","text":"Faci stânga, iar albastrul vine din față, înainte. Cine primul?"},
+ {"id":"a3","text":"Albastrul! La stânga cedezi celor din sens opus."},
+ {"id":"q4","text":"Faci dreapta, iar pe trecere merge un pieton. Cine primul?"},
+ {"id":"a4","text":"Pietonul! Când virezi, cedezi pietonilor."},
+ {"id":"q5","text":"Drumuri egale, tramvaiul vine din stânga. Cine trece?"},
+ {"id":"a5","text":"Tramvaiul! În condiții egale, tramvaiul are prioritate."},
+ {"id":"q6","text":"Și capcana: semaforul e verde, dar agentul ridică brațul. Treci?"},
+ {"id":"a6","text":"Nu! Agentul e mai presus de semafor."},
+ {"id":"outro","text":"Câte ai ghicit din șase? Scrie în comentarii și abonează-te!"}
+]
