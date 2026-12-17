@@ -1,0 +1,13 @@
+[
+ {"id":"hook","text":"Cum să ții minte toate întrebările despre viteză din regulile Moldovei, într-un singur minut? Hai, frate, urcă în Logan!"},
+ {"id":"s20","text":"Plecăm din curte. Zonă rezidențială: bunici cu pungi, copii cu mingea sub roți. Aici nu facem curse. Maxim douăzeci!"},
+ {"id":"s30","text":"Trecem pe lângă școală. Lângă școli, spitale, parcuri și centrul istoric, frânăm la treizeci."},
+ {"id":"s50","text":"Am ieșit pe străzile orașului. Aici deja putem cincizeci."},
+ {"id":"s50t","text":"Ups, frate-tău s-a stricat. Îl luăm pe cablu, și toată tractarea merge doar cu cincizeci."},
+ {"id":"s90","text":"L-am lăsat la service și am ieșit din oraș. Pe drum obișnuit, Loganul poate să apese nouăzeci."},
+ {"id":"s70","text":"Dar vărul Vasile ne roagă să-i ducem o remorcă cu pepeni. Cu remorcă, regulile ne taie pofta la șaptezeci."},
+ {"id":"s90r","text":"Am intrat pe drumul pentru automobile, indicatorul albastru cu mașina. Aici, și cu remorcă, avem voie nouăzeci."},
+ {"id":"s110","text":"Am descărcat pepenii, Loganul s-a ușurat, și acum pe drumul pentru automobile luăm o sută zece!"},
+ {"id":"bonus","text":"Și bonus: dacă ai permis de mai puțin de un an, nu treci de șaptezeci, nicăieri."},
+ {"id":"outro","text":"Ține minte aceste opt cifre, frate. Abonează-te, ca să iei examenul din prima!"}
+]
