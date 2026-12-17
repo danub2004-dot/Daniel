@@ -27,8 +27,9 @@ P = {
     "and rich long kaftans, shocked faces. Medium wide shot.",
  8: "Festive 18th-century Russian town in winter at night, elegantly dressed people in 18th-century coats and dresses decorate wooden "
     "gates of houses with fir and pine branches, joyful faces, colorful fireworks bursting in the dark blue sky, snow. Wide shot.",
- 9: "Old wooden Russian tavern kabak in winter at night, a fir tree tied on the roof above the front door, warm golden light from "
-    "the small windows, cheerful bearded peasant men in sheepskin coats walk inside laughing, snow. Wide shot.",
+ 9: "Old wooden Russian tavern kabak in winter at night. A small cut fir tree is tied upright with ropes on the roof ridge, "
+    "sticking up directly above the front door like a sign. Warm golden light from the small windows, three cheerful bearded "
+    "peasant men in brown sheepskin coats and fur hats walk through the open door laughing, snow. No animals, no Santa Claus. Wide shot.",
  10: IZBA + EMELYA + "Close-up: Emelya laughs out loud, head thrown back, eyes squeezed shut, holding his belly with both hands. Close-up.",
  11: IZBA + YAGA + "She nods with an important self-satisfied look, sipping tea from a patterned cup at the samovar. Medium shot.",
  12: "Grand imperial palace hall in Saint Petersburg, 19th century, golden light. A beautiful young empress in a lavish pale blue "

@@ -19,10 +19,16 @@ def curl(method, url, body=None):
         return {"raw": r.stdout[:300]}
 
 def submit(n):
-    body = {"prompt": prompt(n) + " ### text, letters, watermark, signature, photo, realistic, 3d render, deformed hands, extra fingers",
-            "params": {"width": 576, "height": 1024, "steps": 9, "cfg_scale": 1, "sampler_name": "k_euler",
-                       "scheduler": "simple", "seed": str(1000 + n), "n": 1},
-            "models": ["Z-Image-Turbo"], "nsfw": False, "censor_nsfw": True}
+    seed = str(int(os.environ.get("SEED_BASE", "1000")) + n)
+    neg = " ### text, letters, watermark, signature, photo, realistic, 3d render, deformed hands, extra fingers"
+    if os.environ.get("XL"):
+        params = {"width": 768, "height": 1344, "steps": 28, "cfg_scale": 6, "sampler_name": "k_dpmpp_2m", "karras": True}
+        models = ["Nova Flat XL", "AlbedoBase XL 3.1", "AlbedoBase XL (SDXL)"]
+    else:
+        params = {"width": 576, "height": 1024, "steps": 9, "cfg_scale": 1, "sampler_name": "k_euler", "scheduler": "simple"}
+        models = ["Z-Image-Turbo"]
+    params.update({"seed": seed, "n": 1})
+    body = {"prompt": prompt(n) + neg, "params": params, "models": models, "nsfw": False, "censor_nsfw": True}
     return curl("POST", API + "/generate/async", body)
 
 def main():
