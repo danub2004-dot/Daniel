@@ -1,1 +1,4 @@
-episode01/preview_*.mp4
+video/tmp/
+video/preview/
+video/__pycache__/
+video/horde.log
